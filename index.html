@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🌿 مزارع الغايزي – لوحة القيادة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="style.css" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/logo.png" alt="logo" class="logo">
+        <div>
+          <h1>مزارع الغايزي</h1>
+          <span class="subtitle">نظام إدارة المزارع المتطور</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnDarkMode" class="ghost" title="وضع داكن"><i class="fa-solid fa-moon"></i></button>
+        <button id="btnBackup" class="ghost" title="تنزيل نسخة احتياطية"><i class="fa-solid fa-cloud-arrow-down"></i></button>
+        <label class="import ghost" title="استيراد نسخة">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <input id="importInput" type="file" accept="application/json">
+        </label>
+        <div class="user-pill"><i class="fa-solid fa-user-shield"></i><span id="currentUser">المدير</span></div>
+      </div>
+    </header>
+
+    <nav class="navbar">
+      <button data-tab="dashboard" class="active"><i class="fa-solid fa-gauge-high"></i> لوحة القيادة</button>
+      <button data-tab="farms"><i class="fa-solid fa-tractor"></i> المزارع</button>
+      <button data-tab="projects"><i class="fa-solid fa-seedling"></i> المشاريع</button>
+      <button data-tab="finance"><i class="fa-solid fa-money-bill-trend-up"></i> المالية</button>
+      <button data-tab="custody"><i class="fa-solid fa-hand-holding-dollar"></i> العهدة</button>
+      <button data-tab="reports"><i class="fa-solid fa-chart-line"></i> التقارير</button>
+      <button data-tab="settings"><i class="fa-solid fa-gear"></i> الإعدادات</button>
+    </nav>
+
+    <main class="view active" id="tab-dashboard">
+      <section class="grid-4">
+        <div class="kpi glass"><i class="fa-solid fa-tractor"></i><div><h3 id="kpiFarms">0</h3><p>عدد المزارع</p></div></div>
+        <div class="kpi glass"><i class="fa-solid fa-seedling"></i><div><h3 id="kpiProjects">0</h3><p>المشاريع النشطة</p></div></div>
+        <div class="kpi glass"><i class="fa-solid fa-sack-dollar"></i><div><h3 id="kpiIncome">0</h3><p>الإيرادات</p></div></div>
+        <div class="kpi glass"><i class="fa-solid fa-file-invoice-dollar"></i><div><h3 id="kpiExpense">0</h3><p>المصروفات</p></div></div>
+      </section>
+      <section class="charts">
+        <div class="card glass"><div class="card-head"><h4><i class="fa-solid fa-chart-pie"></i> توزيع المشاريع</h4></div><canvas id="chartProjects"></canvas></div>
+        <div class="card glass"><div class="card-head"><h4><i class="fa-solid fa-chart-column"></i> التدفق المالي</h4></div><canvas id="chartFinance"></canvas></div>
+      </section>
+    </main>
+
+    <main class="view" id="tab-farms">
+      <div class="card glass">
+        <div class="card-head">
+          <h4><i class="fa-solid fa-tractor"></i> إدارة المزارع</h4>
+          <div>
+            <input id="searchFarm" class="input" placeholder="بحث...">
+            <button class="primary" id="btnAddFarm"><i class="fa-solid fa-plus"></i> مزرعة</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="smart">
+            <thead><tr><th>#</th><th>الاسم</th><th>المساحة (هـ)</th><th>الموقع</th><th>المسؤول</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody id="tblFarms"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <main class="view" id="tab-projects">
+      <div class="card glass">
+        <div class="card-head">
+          <h4><i class="fa-solid fa-seedling"></i> إدارة المشاريع</h4>
+          <div>
+            <select id="filterFarm" class="input"></select>
+            <button class="primary" id="btnAddProject"><i class="fa-solid fa-plus"></i> مشروع</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="smart">
+            <thead><tr><th>#</th><th>المشروع</th><th>المزرعة</th><th>المحصول</th><th>المساحة</th><th>الميزانية</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+            <tbody id="tblProjects"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <main class="view" id="tab-finance">
+      <div class="card glass">
+        <div class="card-head">
+          <h4><i class="fa-solid fa-money-bill-trend-up"></i> الحركات المالية</h4>
+          <div>
+            <select class="input" id="filterType">
+              <option value="">الكل</option>
+              <option value="income">إيراد</option>
+              <option value="expense">مصروف</option>
+            </select>
+            <button class="primary" id="btnAddTxn"><i class="fa-solid fa-plus"></i> حركة</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="smart">
+            <thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>المشروع</th><th>المبلغ</th><th>البيان</th><th>إجراءات</th></tr></thead>
+            <tbody id="tblFinance"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <main class="view" id="tab-custody">
+      <div class="card glass">
+        <div class="card-head">
+          <h4><i class="fa-solid fa-hand-holding-dollar"></i> إدارة العهدة</h4>
+          <div><button class="primary" id="btnAddCustody"><i class="fa-solid fa-plus"></i> حركة عهدة</button></div>
+        </div>
+        <div class="table-wrap">
+          <table class="smart">
+            <thead><tr><th>#</th><th>التاريخ</th><th>صاحب العهدة</th><th>النوع</th><th>المبلغ</th><th>الرصيد</th><th>البيان</th><th>إجراءات</th></tr></thead>
+            <tbody id="tblCustody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <main class="view" id="tab-reports">
+      <div class="grid-3">
+        <div class="report-card glass" data-report="farms"><i class="fa-solid fa-tractor"></i><h5>تقرير المزارع</h5><p>ملخص شامل للمزارع</p></div>
+        <div class="report-card glass" data-report="projects"><i class="fa-solid fa-seedling"></i><h5>تقرير المشاريع</h5><p>الأداء والحالة</p></div>
+        <div class="report-card glass" data-report="finance"><i class="fa-solid fa-chart-line"></i><h5>تقرير مالي</h5><p>الإيرادات والمصروفات</p></div>
+      </div>
+      <div class="card glass" style="margin-top:1rem;">
+        <div class="card-head"><h4><i class="fa-solid fa-download"></i> تنزيل ملفات التقارير</h4></div>
+        <div class="actions">
+          <button class="secondary" id="btnExportCSV"><i class="fa-solid fa-file-csv"></i> CSV</button>
+          <button class="secondary" id="btnExportJSON"><i class="fa-solid fa-file-code"></i> JSON</button>
+          <button class="secondary" id="btnExportPDF"><i class="fa-solid fa-file-pdf"></i> PDF بسيط</button>
+        </div>
+      </div>
+    </main>
+
+    <main class="view" id="tab-settings">
+      <div class="card glass small">
+        <div class="card-head"><h4><i class="fa-solid fa-gear"></i> الإعدادات</h4></div>
+        <div class="form">
+          <label>اسم المستخدم<input id="inpUser" class="input" value="المدير"></label>
+          <label>اسم الموسم<input id="inpSeason" class="input" value="موسم 2025"></label>
+          <button class="primary" id="btnSaveSettings"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
+          <button class="danger" id="btnClear"><i class="fa-solid fa-trash"></i> مسح البيانات</button>
+        </div>
+      </div>
+    </main>
+
+    <dialog id="modalForm">
+      <form method="dialog" class="dialog-body">
+        <h3 id="modalTitle"></h3>
+        <div id="modalFields"></div>
+        <menu>
+          <button class="ghost" value="cancel">إلغاء</button>
+          <button class="primary" value="ok">حفظ</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <div id="toast"></div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
