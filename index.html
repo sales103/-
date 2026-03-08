@@ -3,172 +3,693 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>🌿 مزارع الغايزي – لوحة القيادة</title>
+  <title>نظام إدارة العقارات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-  <link href="style.css" rel="stylesheet">
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link href="style.css" rel="stylesheet">
 </head>
 <body>
   <div id="app">
-    <header class="topbar">
-      <div class="brand">
-        <img src="assets/logo.png" alt="logo" class="logo">
-        <div>
-          <h1>مزارع الغايزي</h1>
-          <span class="subtitle">نظام إدارة المزارع المتطور</span>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon"><i class="fa-solid fa-building-columns"></i></div>
+        <div class="brand-text">
+          <h1 id="appName">إدارة العقارات</h1>
+          <span id="appSubtitle">نظام متكامل</span>
         </div>
       </div>
-      <div class="top-actions">
-        <button id="btnDarkMode" class="ghost" title="وضع داكن"><i class="fa-solid fa-moon"></i></button>
-        <button id="btnBackup" class="ghost" title="تنزيل نسخة احتياطية"><i class="fa-solid fa-cloud-arrow-down"></i></button>
-        <label class="import ghost" title="استيراد نسخة">
+
+      <nav class="sidebar-nav">
+        <div class="nav-group">
+          <span class="nav-label">الرئيسية</span>
+          <button class="nav-item active" data-tab="dashboard">
+            <i class="fa-solid fa-gauge-high"></i><span>لوحة القيادة</span>
+          </button>
+        </div>
+        <div class="nav-group">
+          <span class="nav-label">إدارة العقارات</span>
+          <button class="nav-item" data-tab="properties">
+            <i class="fa-solid fa-building"></i><span>العقارات</span>
+            <span class="badge" id="badgeProperties">0</span>
+          </button>
+          <button class="nav-item" data-tab="units">
+            <i class="fa-solid fa-door-open"></i><span>الوحدات</span>
+            <span class="badge" id="badgeUnits">0</span>
+          </button>
+        </div>
+        <div class="nav-group">
+          <span class="nav-label">الإيجارات</span>
+          <button class="nav-item" data-tab="tenants">
+            <i class="fa-solid fa-users"></i><span>المستأجرون</span>
+            <span class="badge" id="badgeTenants">0</span>
+          </button>
+          <button class="nav-item" data-tab="contracts">
+            <i class="fa-solid fa-file-contract"></i><span>العقود</span>
+            <span class="badge" id="badgeContracts">0</span>
+          </button>
+          <button class="nav-item" data-tab="payments">
+            <i class="fa-solid fa-money-bill-wave"></i><span>المدفوعات</span>
+          </button>
+        </div>
+        <div class="nav-group">
+          <span class="nav-label">المالية</span>
+          <button class="nav-item" data-tab="expenses">
+            <i class="fa-solid fa-receipt"></i><span>المصروفات</span>
+          </button>
+          <button class="nav-item" data-tab="reports">
+            <i class="fa-solid fa-chart-line"></i><span>التقارير</span>
+          </button>
+        </div>
+        <div class="nav-group">
+          <span class="nav-label">النظام</span>
+          <button class="nav-item" data-tab="settings">
+            <i class="fa-solid fa-gear"></i><span>الإعدادات</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="btnDarkMode" class="ghost-sm" title="تبديل المظهر">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button id="btnBackup" class="ghost-sm" title="نسخة احتياطية">
+          <i class="fa-solid fa-cloud-arrow-down"></i>
+        </button>
+        <label class="ghost-sm" title="استيراد بيانات">
           <i class="fa-solid fa-cloud-arrow-up"></i>
-          <input id="importInput" type="file" accept="application/json">
+          <input id="importInput" type="file" accept="application/json" style="display:none">
         </label>
-        <div class="user-pill"><i class="fa-solid fa-user-shield"></i><span id="currentUser">المدير</span></div>
       </div>
-    </header>
+    </aside>
 
-    <nav class="navbar">
-      <button data-tab="dashboard" class="active"><i class="fa-solid fa-gauge-high"></i> لوحة القيادة</button>
-      <button data-tab="farms"><i class="fa-solid fa-tractor"></i> المزارع</button>
-      <button data-tab="projects"><i class="fa-solid fa-seedling"></i> المشاريع</button>
-      <button data-tab="finance"><i class="fa-solid fa-money-bill-trend-up"></i> المالية</button>
-      <button data-tab="custody"><i class="fa-solid fa-hand-holding-dollar"></i> العهدة</button>
-      <button data-tab="reports"><i class="fa-solid fa-chart-line"></i> التقارير</button>
-      <button data-tab="settings"><i class="fa-solid fa-gear"></i> الإعدادات</button>
-    </nav>
-
-    <main class="view active" id="tab-dashboard">
-      <section class="grid-4">
-        <div class="kpi glass"><i class="fa-solid fa-tractor"></i><div><h3 id="kpiFarms">0</h3><p>عدد المزارع</p></div></div>
-        <div class="kpi glass"><i class="fa-solid fa-seedling"></i><div><h3 id="kpiProjects">0</h3><p>المشاريع النشطة</p></div></div>
-        <div class="kpi glass"><i class="fa-solid fa-sack-dollar"></i><div><h3 id="kpiIncome">0</h3><p>الإيرادات</p></div></div>
-        <div class="kpi glass"><i class="fa-solid fa-file-invoice-dollar"></i><div><h3 id="kpiExpense">0</h3><p>المصروفات</p></div></div>
-      </section>
-      <section class="charts">
-        <div class="card glass"><div class="card-head"><h4><i class="fa-solid fa-chart-pie"></i> توزيع المشاريع</h4></div><canvas id="chartProjects"></canvas></div>
-        <div class="card glass"><div class="card-head"><h4><i class="fa-solid fa-chart-column"></i> التدفق المالي</h4></div><canvas id="chartFinance"></canvas></div>
-      </section>
-    </main>
-
-    <main class="view" id="tab-farms">
-      <div class="card glass">
-        <div class="card-head">
-          <h4><i class="fa-solid fa-tractor"></i> إدارة المزارع</h4>
-          <div>
-            <input id="searchFarm" class="input" placeholder="بحث...">
-            <button class="primary" id="btnAddFarm"><i class="fa-solid fa-plus"></i> مزرعة</button>
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <!-- Topbar -->
+      <header class="topbar">
+        <button class="sidebar-toggle" id="sidebarToggle">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div class="topbar-title" id="pageTitle">لوحة القيادة</div>
+        <div class="topbar-actions">
+          <div class="user-pill">
+            <div class="user-avatar"><i class="fa-solid fa-user-tie"></i></div>
+            <span id="currentUser">المدير</span>
           </div>
         </div>
-        <div class="table-wrap">
-          <table class="smart">
-            <thead><tr><th>#</th><th>الاسم</th><th>المساحة (هـ)</th><th>الموقع</th><th>المسؤول</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-            <tbody id="tblFarms"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
+      </header>
 
-    <main class="view" id="tab-projects">
-      <div class="card glass">
-        <div class="card-head">
-          <h4><i class="fa-solid fa-seedling"></i> إدارة المشاريع</h4>
-          <div>
-            <select id="filterFarm" class="input"></select>
-            <button class="primary" id="btnAddProject"><i class="fa-solid fa-plus"></i> مشروع</button>
+      <!-- Dashboard -->
+      <main class="view active" id="tab-dashboard">
+        <div class="page-header">
+          <h2>لوحة القيادة</h2>
+          <p>نظرة عامة على أداء محفظتك العقارية</p>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card" style="--accent:#6366f1">
+            <div class="kpi-icon"><i class="fa-solid fa-building"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiProperties">0</h3>
+              <p>إجمالي العقارات</p>
+            </div>
+            <div class="kpi-trend" id="kpiPropertiesTrend"></div>
+          </div>
+          <div class="kpi-card" style="--accent:#10b981">
+            <div class="kpi-icon"><i class="fa-solid fa-door-open"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiUnits">0</h3>
+              <p>إجمالي الوحدات</p>
+            </div>
+            <div class="kpi-trend" id="kpiUnitsTrend"></div>
+          </div>
+          <div class="kpi-card" style="--accent:#f59e0b">
+            <div class="kpi-icon"><i class="fa-solid fa-check-circle"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiOccupied">0</h3>
+              <p>الوحدات المؤجرة</p>
+            </div>
+            <div class="kpi-trend" id="kpiOccupiedRate"></div>
+          </div>
+          <div class="kpi-card" style="--accent:#ef4444">
+            <div class="kpi-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiVacant">0</h3>
+              <p>الوحدات الشاغرة</p>
+            </div>
+          </div>
+          <div class="kpi-card" style="--accent:#06b6d4">
+            <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiRevenue">0</h3>
+              <p>إجمالي الإيرادات</p>
+            </div>
+          </div>
+          <div class="kpi-card" style="--accent:#8b5cf6">
+            <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiTenants">0</h3>
+              <p>المستأجرون</p>
+            </div>
           </div>
         </div>
-        <div class="table-wrap">
-          <table class="smart">
-            <thead><tr><th>#</th><th>المشروع</th><th>المزرعة</th><th>المحصول</th><th>المساحة</th><th>الميزانية</th><th>الحالة</th><th>إجراءات</th></tr></thead>
-            <tbody id="tblProjects"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
 
-    <main class="view" id="tab-finance">
-      <div class="card glass">
-        <div class="card-head">
-          <h4><i class="fa-solid fa-money-bill-trend-up"></i> الحركات المالية</h4>
-          <div>
-            <select class="input" id="filterType">
-              <option value="">الكل</option>
-              <option value="income">إيراد</option>
-              <option value="expense">مصروف</option>
-            </select>
-            <button class="primary" id="btnAddTxn"><i class="fa-solid fa-plus"></i> حركة</button>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-header">
+              <h4><i class="fa-solid fa-chart-pie"></i> توزيع حالة الوحدات</h4>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartOccupancy"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h4><i class="fa-solid fa-chart-column"></i> الإيرادات الشهرية</h4>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartRevenue"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h4><i class="fa-solid fa-chart-bar"></i> توزيع أنواع العقارات</h4>
+            </div>
+            <div class="chart-body">
+              <canvas id="chartTypes"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <h4><i class="fa-solid fa-triangle-exclamation"></i> العقود المنتهية قريباً</h4>
+            </div>
+            <div id="expiringContracts" class="expiring-list"></div>
           </div>
         </div>
-        <div class="table-wrap">
-          <table class="smart">
-            <thead><tr><th>#</th><th>التاريخ</th><th>النوع</th><th>المشروع</th><th>المبلغ</th><th>البيان</th><th>إجراءات</th></tr></thead>
-            <tbody id="tblFinance"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
+      </main>
 
-    <main class="view" id="tab-custody">
-      <div class="card glass">
-        <div class="card-head">
-          <h4><i class="fa-solid fa-hand-holding-dollar"></i> إدارة العهدة</h4>
-          <div><button class="primary" id="btnAddCustody"><i class="fa-solid fa-plus"></i> حركة عهدة</button></div>
+      <!-- Properties Tab -->
+      <main class="view" id="tab-properties">
+        <div class="page-header">
+          <h2>العقارات</h2>
+          <p>إدارة محفظتك العقارية</p>
         </div>
-        <div class="table-wrap">
-          <table class="smart">
-            <thead><tr><th>#</th><th>التاريخ</th><th>صاحب العهدة</th><th>النوع</th><th>المبلغ</th><th>الرصيد</th><th>البيان</th><th>إجراءات</th></tr></thead>
-            <tbody id="tblCustody"></tbody>
-          </table>
+        <div class="card">
+          <div class="card-head">
+            <div class="search-group">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="searchProperty" class="input" placeholder="بحث في العقارات...">
+            </div>
+            <div class="filter-group">
+              <select id="filterPropertyType" class="input sm">
+                <option value="">كل الأنواع</option>
+                <option value="residential">سكني</option>
+                <option value="commercial">تجاري</option>
+                <option value="villa">فيلا</option>
+                <option value="land">أرض</option>
+                <option value="warehouse">مستودع</option>
+              </select>
+              <button class="btn-primary" id="btnAddProperty">
+                <i class="fa-solid fa-plus"></i> إضافة عقار
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>اسم العقار</th>
+                  <th>النوع</th>
+                  <th>الموقع</th>
+                  <th>عدد الوحدات</th>
+                  <th>الوحدات المؤجرة</th>
+                  <th>قيمة الإيجار الشهري</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tblProperties"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
 
-    <main class="view" id="tab-reports">
-      <div class="grid-3">
-        <div class="report-card glass" data-report="farms"><i class="fa-solid fa-tractor"></i><h5>تقرير المزارع</h5><p>ملخص شامل للمزارع</p></div>
-        <div class="report-card glass" data-report="projects"><i class="fa-solid fa-seedling"></i><h5>تقرير المشاريع</h5><p>الأداء والحالة</p></div>
-        <div class="report-card glass" data-report="finance"><i class="fa-solid fa-chart-line"></i><h5>تقرير مالي</h5><p>الإيرادات والمصروفات</p></div>
-      </div>
-      <div class="card glass" style="margin-top:1rem;">
-        <div class="card-head"><h4><i class="fa-solid fa-download"></i> تنزيل ملفات التقارير</h4></div>
-        <div class="actions">
-          <button class="secondary" id="btnExportCSV"><i class="fa-solid fa-file-csv"></i> CSV</button>
-          <button class="secondary" id="btnExportJSON"><i class="fa-solid fa-file-code"></i> JSON</button>
-          <button class="secondary" id="btnExportPDF"><i class="fa-solid fa-file-pdf"></i> PDF بسيط</button>
+      <!-- Units Tab -->
+      <main class="view" id="tab-units">
+        <div class="page-header">
+          <h2>الوحدات العقارية</h2>
+          <p>إدارة الوحدات الفردية ضمن العقارات</p>
         </div>
-      </div>
-    </main>
-
-    <main class="view" id="tab-settings">
-      <div class="card glass small">
-        <div class="card-head"><h4><i class="fa-solid fa-gear"></i> الإعدادات</h4></div>
-        <div class="form">
-          <label>اسم المستخدم<input id="inpUser" class="input" value="المدير"></label>
-          <label>اسم الموسم<input id="inpSeason" class="input" value="موسم 2025"></label>
-          <button class="primary" id="btnSaveSettings"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
-          <button class="danger" id="btnClear"><i class="fa-solid fa-trash"></i> مسح البيانات</button>
+        <div class="card">
+          <div class="card-head">
+            <div class="search-group">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="searchUnit" class="input" placeholder="بحث في الوحدات...">
+            </div>
+            <div class="filter-group">
+              <select id="filterUnitProperty" class="input sm">
+                <option value="">كل العقارات</option>
+              </select>
+              <select id="filterUnitStatus" class="input sm">
+                <option value="">كل الحالات</option>
+                <option value="available">شاغرة</option>
+                <option value="rented">مؤجرة</option>
+                <option value="maintenance">صيانة</option>
+              </select>
+              <button class="btn-primary" id="btnAddUnit">
+                <i class="fa-solid fa-plus"></i> إضافة وحدة
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>رقم الوحدة</th>
+                  <th>العقار</th>
+                  <th>النوع</th>
+                  <th>المساحة (م²)</th>
+                  <th>الطابق</th>
+                  <th>الإيجار الشهري</th>
+                  <th>الحالة</th>
+                  <th>المستأجر الحالي</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tblUnits"></tbody>
+            </table>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
 
-    <dialog id="modalForm">
-      <form method="dialog" class="dialog-body">
-        <h3 id="modalTitle"></h3>
-        <div id="modalFields"></div>
-        <menu>
-          <button class="ghost" value="cancel">إلغاء</button>
-          <button class="primary" value="ok">حفظ</button>
-        </menu>
-      </form>
-    </dialog>
+      <!-- Tenants Tab -->
+      <main class="view" id="tab-tenants">
+        <div class="page-header">
+          <h2>المستأجرون</h2>
+          <p>إدارة بيانات المستأجرين</p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="search-group">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="searchTenant" class="input" placeholder="بحث عن مستأجر...">
+            </div>
+            <div class="filter-group">
+              <button class="btn-primary" id="btnAddTenant">
+                <i class="fa-solid fa-plus"></i> إضافة مستأجر
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>الاسم</th>
+                  <th>رقم الهوية</th>
+                  <th>الجوال</th>
+                  <th>البريد الإلكتروني</th>
+                  <th>الجنسية</th>
+                  <th>الوحدة الحالية</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tblTenants"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
 
-    <div id="toast"></div>
+      <!-- Contracts Tab -->
+      <main class="view" id="tab-contracts">
+        <div class="page-header">
+          <h2>عقود الإيجار</h2>
+          <p>إدارة ومتابعة عقود الإيجار</p>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="search-group">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="searchContract" class="input" placeholder="بحث في العقود...">
+            </div>
+            <div class="filter-group">
+              <select id="filterContractStatus" class="input sm">
+                <option value="">كل الحالات</option>
+                <option value="active">نشط</option>
+                <option value="expired">منتهي</option>
+                <option value="cancelled">ملغي</option>
+              </select>
+              <button class="btn-primary" id="btnAddContract">
+                <i class="fa-solid fa-plus"></i> عقد جديد
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>رقم العقد</th>
+                  <th>المستأجر</th>
+                  <th>الوحدة</th>
+                  <th>تاريخ البدء</th>
+                  <th>تاريخ الانتهاء</th>
+                  <th>الإيجار الشهري</th>
+                  <th>مبلغ التأمين</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tblContracts"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- Payments Tab -->
+      <main class="view" id="tab-payments">
+        <div class="page-header">
+          <h2>المدفوعات</h2>
+          <p>تتبع مدفوعات الإيجار والمستحقات</p>
+        </div>
+
+        <div class="kpi-grid mini">
+          <div class="kpi-card" style="--accent:#10b981">
+            <div class="kpi-icon sm"><i class="fa-solid fa-check-circle"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiPaid">0</h3>
+              <p>إجمالي المحصّل</p>
+            </div>
+          </div>
+          <div class="kpi-card" style="--accent:#ef4444">
+            <div class="kpi-icon sm"><i class="fa-solid fa-clock"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiOverdue">0</h3>
+              <p>المتأخرات</p>
+            </div>
+          </div>
+          <div class="kpi-card" style="--accent:#f59e0b">
+            <div class="kpi-icon sm"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiPending">0</h3>
+              <p>قيد الانتظار</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="search-group">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="searchPayment" class="input" placeholder="بحث في المدفوعات...">
+            </div>
+            <div class="filter-group">
+              <select id="filterPaymentStatus" class="input sm">
+                <option value="">كل الحالات</option>
+                <option value="paid">مدفوع</option>
+                <option value="pending">قيد الانتظار</option>
+                <option value="overdue">متأخر</option>
+              </select>
+              <button class="btn-primary" id="btnAddPayment">
+                <i class="fa-solid fa-plus"></i> تسجيل دفعة
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>التاريخ</th>
+                  <th>المستأجر</th>
+                  <th>الوحدة</th>
+                  <th>المبلغ</th>
+                  <th>نوع الدفعة</th>
+                  <th>طريقة الدفع</th>
+                  <th>الحالة</th>
+                  <th>ملاحظات</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tblPayments"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- Expenses Tab -->
+      <main class="view" id="tab-expenses">
+        <div class="page-header">
+          <h2>المصروفات والصيانة</h2>
+          <p>تتبع مصروفات العقارات وطلبات الصيانة</p>
+        </div>
+
+        <div class="kpi-grid mini">
+          <div class="kpi-card" style="--accent:#ef4444">
+            <div class="kpi-icon sm"><i class="fa-solid fa-receipt"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiTotalExpenses">0</h3>
+              <p>إجمالي المصروفات</p>
+            </div>
+          </div>
+          <div class="kpi-card" style="--accent:#f59e0b">
+            <div class="kpi-icon sm"><i class="fa-solid fa-wrench"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiMaintenance">0</h3>
+              <p>مصاريف الصيانة</p>
+            </div>
+          </div>
+          <div class="kpi-card" style="--accent:#6366f1">
+            <div class="kpi-icon sm"><i class="fa-solid fa-bolt"></i></div>
+            <div class="kpi-content">
+              <h3 id="kpiUtilities">0</h3>
+              <p>المرافق والخدمات</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="search-group">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="searchExpense" class="input" placeholder="بحث في المصروفات...">
+            </div>
+            <div class="filter-group">
+              <select id="filterExpenseType" class="input sm">
+                <option value="">كل الأنواع</option>
+                <option value="maintenance">صيانة</option>
+                <option value="utilities">مرافق</option>
+                <option value="insurance">تأمين</option>
+                <option value="tax">ضرائب</option>
+                <option value="management">إدارة</option>
+                <option value="other">أخرى</option>
+              </select>
+              <button class="btn-primary" id="btnAddExpense">
+                <i class="fa-solid fa-plus"></i> إضافة مصروف
+              </button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>التاريخ</th>
+                  <th>العقار</th>
+                  <th>الوحدة</th>
+                  <th>النوع</th>
+                  <th>البيان</th>
+                  <th>المبلغ</th>
+                  <th>المورد</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tblExpenses"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+
+      <!-- Reports Tab -->
+      <main class="view" id="tab-reports">
+        <div class="page-header">
+          <h2>التقارير</h2>
+          <p>تقارير شاملة لأداء محفظتك العقارية</p>
+        </div>
+
+        <div class="reports-grid">
+          <div class="report-card" id="rpt-summary">
+            <div class="report-icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div class="report-info">
+              <h5>ملخص عام</h5>
+              <p>نظرة شاملة على المحفظة</p>
+            </div>
+            <button class="btn-report" onclick="app.generateReport('summary')">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <div class="report-card" id="rpt-financial">
+            <div class="report-icon" style="background:linear-gradient(135deg,#10b981,#059669)">
+              <i class="fa-solid fa-money-bill-trend-up"></i>
+            </div>
+            <div class="report-info">
+              <h5>تقرير مالي</h5>
+              <p>الإيرادات والمصروفات والأرباح</p>
+            </div>
+            <button class="btn-report" onclick="app.generateReport('financial')">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <div class="report-card" id="rpt-occupancy">
+            <div class="report-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706)">
+              <i class="fa-solid fa-building"></i>
+            </div>
+            <div class="report-info">
+              <h5>تقرير الإشغال</h5>
+              <p>نسب إشغال الوحدات</p>
+            </div>
+            <button class="btn-report" onclick="app.generateReport('occupancy')">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <div class="report-card" id="rpt-contracts">
+            <div class="report-icon" style="background:linear-gradient(135deg,#06b6d4,#0891b2)">
+              <i class="fa-solid fa-file-contract"></i>
+            </div>
+            <div class="report-info">
+              <h5>تقرير العقود</h5>
+              <p>حالة وتتبع عقود الإيجار</p>
+            </div>
+            <button class="btn-report" onclick="app.generateReport('contracts')">
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="card" id="reportOutput" style="display:none;margin-top:1.5rem">
+          <div class="card-head">
+            <h4 id="reportTitle"></h4>
+            <div class="filter-group">
+              <button class="btn-secondary" id="btnExportCSV">
+                <i class="fa-solid fa-file-csv"></i> CSV
+              </button>
+              <button class="btn-secondary" id="btnExportPDF">
+                <i class="fa-solid fa-file-pdf"></i> PDF
+              </button>
+            </div>
+          </div>
+          <div id="reportContent"></div>
+        </div>
+      </main>
+
+      <!-- Settings Tab -->
+      <main class="view" id="tab-settings">
+        <div class="page-header">
+          <h2>الإعدادات</h2>
+          <p>تخصيص النظام وإدارة البيانات</p>
+        </div>
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-head"><h4><i class="fa-solid fa-user-gear"></i> إعدادات عامة</h4></div>
+            <div class="form-grid">
+              <label class="form-field">
+                <span>اسم المستخدم</span>
+                <input id="inpUser" class="input" value="المدير">
+              </label>
+              <label class="form-field">
+                <span>اسم الشركة / المؤسسة</span>
+                <input id="inpCompany" class="input" value="شركة العقارات">
+              </label>
+              <label class="form-field">
+                <span>العملة</span>
+                <select id="inpCurrency" class="input">
+                  <option value="SAR">ريال سعودي (SAR)</option>
+                  <option value="AED">درهم إماراتي (AED)</option>
+                  <option value="KWD">دينار كويتي (KWD)</option>
+                  <option value="QAR">ريال قطري (QAR)</option>
+                  <option value="EGP">جنيه مصري (EGP)</option>
+                  <option value="JOD">دينار أردني (JOD)</option>
+                </select>
+              </label>
+              <label class="form-field">
+                <span>السنة المالية</span>
+                <input id="inpFiscalYear" class="input" value="2025">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn-primary" id="btnSaveSettings">
+                <i class="fa-solid fa-floppy-disk"></i> حفظ الإعدادات
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h4><i class="fa-solid fa-database"></i> إدارة البيانات</h4></div>
+            <div class="data-actions">
+              <div class="data-action-item">
+                <div>
+                  <h5>نسخة احتياطية</h5>
+                  <p>تنزيل جميع البيانات كملف JSON</p>
+                </div>
+                <button class="btn-secondary" id="btnBackup2">
+                  <i class="fa-solid fa-cloud-arrow-down"></i> تنزيل
+                </button>
+              </div>
+              <div class="data-action-item">
+                <div>
+                  <h5>استيراد بيانات</h5>
+                  <p>استيراد ملف نسخة احتياطية</p>
+                </div>
+                <label class="btn-secondary">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> استيراد
+                  <input id="importInput2" type="file" accept="application/json" style="display:none">
+                </label>
+              </div>
+              <div class="data-action-item danger">
+                <div>
+                  <h5>مسح جميع البيانات</h5>
+                  <p>حذف نهائي لا يمكن التراجع عنه</p>
+                </div>
+                <button class="btn-danger" id="btnClear">
+                  <i class="fa-solid fa-trash"></i> مسح
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
   </div>
+
+  <!-- Modal Dialog -->
+  <div id="modalOverlay" class="modal-overlay" style="display:none">
+    <div class="modal-container" id="modalContainer">
+      <div class="modal-header">
+        <h3 id="modalTitle"></h3>
+        <button class="modal-close" id="modalClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="modalForm">
+          <div id="modalFields" class="modal-fields"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn-ghost" id="btnModalCancel">إلغاء</button>
+            <button type="submit" class="btn-primary" id="btnModalSave">حفظ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastContainer" class="toast-container"></div>
 
   <script src="main.js"></script>
 </body>
